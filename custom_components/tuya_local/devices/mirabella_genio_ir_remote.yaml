@@ -1,0 +1,51 @@
+name: IR remote control
+products:
+  - id: kxfpve1tj1ecqgjj
+    manufacturer: Mirabella Genio
+    model: Wi-Fi IR Universal Remote Controller
+entities:
+  - entity: remote
+    split:
+      delimiter: ":"
+      dps:
+        - head
+        - send
+        - key_code2
+    dps:
+      - id: 1
+        type: string
+        name: control
+      - id: 2
+        type: string
+        optional: true
+        persist: false
+        name: receive
+      - id: 3
+        type: string
+        optional: true
+        hidden: true
+        name: head
+      - id: 4
+        type: string
+        optional: true
+        name: send
+      - id: 5
+        type: string
+        optional: true
+        hidden: true
+        name: key_code2
+      - id: 6
+        type: integer
+        optional: true
+        name: code_type
+        range:
+          min: 0
+          max: 255
+      - id: 7
+        type: integer
+        optional: true
+        name: delay
+        range:
+          min: 0
+          max: 65535
+        unit: ms

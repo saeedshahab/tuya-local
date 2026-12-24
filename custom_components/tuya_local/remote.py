@@ -199,7 +199,20 @@ class TuyaLocalRemote(TuyaLocalEntity, RemoteEntity):
         if self._control_dp:
             # control and code are sent in separate dps.
             dps = dps | self._control_dp.get_values_to_set(self._device, CMD_SEND, dps)
-            dps = dps | self._send_dp.get_values_to_set(self._device, code, dps)
+            split_cfg = getattr(self._config, "split", None)
+            if (
+                split_cfg
+                and isinstance(code, str)
+                and split_cfg["delimiter"] in code
+            ):
+                dp_names = split_cfg["dps"]
+                parts = code.split(split_cfg["delimiter"], len(dp_names) - 1)
+                for dp_name, part in zip(dp_names, parts):
+                    target_dp = self._config.find_dps(dp_name)
+                    if target_dp:
+                        dps = dps | target_dp.get_values_to_set(self._device, part, dps)
+            else:
+                dps = dps | self._send_dp.get_values_to_set(self._device, code, dps)
             if self._delay_dp:
                 dps = dps | self._delay_dp.get_values_to_set(self._device, delay, dps)
             if self._type_dp:

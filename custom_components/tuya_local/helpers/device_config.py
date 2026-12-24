@@ -276,6 +276,11 @@ class TuyaEntityConfig:
         return self._config.get("name")
 
     @property
+    def split(self):
+        """Optional rule to split a remote command string across multiple dps."""
+        return self._config.get("split")
+
+    @property
     def translation_key(self):
         """The translation key for this entity."""
         return self._config.get("translation_key")
