@@ -104,7 +104,13 @@ async def test_init_entry_fails_if_config_is_missing(hass):
     m_add_entities.assert_not_called()
 
 
-def _make_remote(has_receive=True, has_control=False, has_delay=False, has_type=False):
+def _make_remote(
+    has_receive=True,
+    has_control=False,
+    has_delay=False,
+    has_type=False,
+    has_split=False,
+):
     """Create a TuyaLocalRemote with mocked internals."""
     device = MagicMock()
     device._hass = MagicMock()
@@ -121,6 +127,7 @@ def _make_remote(has_receive=True, has_control=False, has_delay=False, has_type=
     remote._config.translation_placeholders = None
     remote._config.entity_category = None
     remote._config.config_id = "test_remote"
+    remote._config.split = None
     remote._attr_dps = []
     remote._attr_translation_key = None
     remote._attr_translation_placeholders = None
@@ -162,6 +169,15 @@ def _make_remote(has_receive=True, has_control=False, has_delay=False, has_type=
         }
     else:
         remote._type_dp = None
+
+    if has_split:
+        remote._config.split = {"delimiter": ":", "dps": ["head", "send"]}
+        remote._config.find_dps.side_effect = {
+            "head": remote._control_dp,
+            "send": remote._send_dp,
+        }.get
+    else:
+        remote._config.split = None
 
     remote._code_storage = MagicMock()
     remote._code_storage.async_load = AsyncMock(return_value={})
@@ -262,6 +278,14 @@ class TestEncodeSendCode:
         dps = remote._encode_send_code("CODE", 100)
         assert "type" in dps
         assert dps["type"] == 0
+
+    def test_split_with_dps(self):
+        remote = _make_remote(has_control=True, has_split=True)
+        dps = remote._encode_send_code("010E:KEY1DATA", 100)
+        assert dps == {
+            "control": "010E",
+            201: "KEY1DATA",
+        }
 
 
 class TestAsyncSendCommand:

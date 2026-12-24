@@ -165,6 +165,10 @@ ENTITY_SCHEMA = vol.Schema(
         vol.Optional("icon"): vol.Match(r"^mdi:"),
         vol.Optional("icon_priority"): int,
         vol.Optional("deprecated"): str,
+        vol.Optional("split"): {
+            vol.Required("delimiter"): str,
+            vol.Required("dps"): [str],
+        },
         vol.Optional("mode"): vol.In(["box", "slider"]),
         vol.Optional("hidden"): vol.In([True, "unavailable"]),
         vol.Required("dps"): [DP_SCHEMA],
